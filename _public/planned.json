@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "probestunde-buchen",
+      "component": "designed/ProbestundeBuchen",
+      "title": "Kostenlose Probestunde buchen",
+      "endpoints": [
+        {
+          "entity": "lehrkraefte",
+          "op": "list",
+          "fields": [
+            "vorname",
+            "nachname",
+            "instrumente",
+            "aktiv"
+          ],
+          "scope": "r.v_aktiv == True",
+          "scope_description": "Aktiv ist „true“"
+        },
+        {
+          "entity": "probestundenzeiten",
+          "op": "list",
+          "fields": [
+            "lehrkraft",
+            "wochentag",
+            "startzeit"
+          ]
+        },
+        {
+          "entity": "ferien_und_feiertage",
+          "op": "list",
+          "fields": [
+            "bezeichnung",
+            "beginn",
+            "ende"
+          ],
+          "scope": "r.v_ende >= today()",
+          "scope_description": "Ende ab heute"
+        },
+        {
+          "entity": "probestunden",
+          "op": "list",
+          "fields": [
+            "lehrkraft",
+            "termin"
+          ],
+          "scope": "r.v_termin >= now()",
+          "scope_description": "Termin ab jetzt"
+        },
+        {
+          "entity": "probestunden",
+          "op": "create",
+          "fields": [
+            "instrument",
+            "lehrkraft",
+            "termin",
+            "schueler_vorname",
+            "schueler_nachname",
+            "geburtsdatum",
+            "vorkenntnisse",
+            "bisher_gespielt",
+            "email",
+            "telefon",
+            "eb_vorname",
+            "eb_nachname",
+            "einverstaendnis"
+          ],
+          "typed": [
+            "instrument",
+            "termin",
+            "schueler_vorname",
+            "geburtsdatum",
+            "vorkenntnisse",
+            "bisher_gespielt",
+            "email",
+            "telefon",
+            "eb_vorname",
+            "eb_nachname",
+            "einverstaendnis"
+          ]
+        }
+      ]
+    }
+  ]
+}

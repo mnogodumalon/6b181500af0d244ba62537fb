@@ -1,0 +1,32 @@
+{
+  "pages": {
+    "en": {
+      "Alles markiert — keine offenen Probestunden.": "All marked — no open trial lessons.",
+      "Alles markiert — nächste Probestunde: {0}, {1}": "All marked — next trial lesson: {0}, {1}",
+      "Alles markiert.": "All marked.",
+      "Als Nächstes kommen {0} zur Probestunde.": "Next up: {0} coming for a trial lesson.",
+      "Als stattgefunden markiert": "Marked as held",
+      "Anstehend": "Upcoming",
+      "Anstehend: {0}": "Upcoming: {0}",
+      "Bei {0} fehlt noch die Markierung, ob die Probestunde stattfand.": "{0} still need to be marked as to whether the trial lesson took place.",
+      "Bei {0} ist noch offen, ob ein Vertrag zustande kam.": "{0} still pending: whether a contract was concluded.",
+      "Ferien eintragen": "Enter holidays",
+      "Hat stattgefunden": "Was held",
+      "Keine anstehenden Probestunden.": "No upcoming trial lessons.",
+      "Keine offenen Vertragsentscheidungen.": "No open contract decisions.",
+      "Noch keine Probestunden gebucht — sobald jemand online bucht, erscheint sie hier.": "No trial lessons booked yet — as soon as someone books online, it will appear here.",
+      "Probestunde": "Trial lesson",
+      "Probestunde anlegen": "Create trial lesson",
+      "Stattgefunden — Vertrag offen": "Held — contract open",
+      "Vergangen, noch nicht markiert": "Past, not yet marked",
+      "Vertrag ist zustande gekommen": "Contract concluded",
+      "Vertrag nach Probestunde": "Contract after trial lesson",
+      "Vertrag vermerkt": "Contract recorded",
+      "Zeit pflegen": "Manage times",
+      "noch offen": "still open",
+      "✓ Stattgefunden": "✓ Held",
+      "✓ Vertrag": "✓ Contract"
+    }
+  },
+  "v": 1
+}

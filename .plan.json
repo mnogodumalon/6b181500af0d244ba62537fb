@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Interessierte buchen online ohne Login eine kostenlose 30-Minuten-Probestunde: erst das Instrument, dann nur passende Lehrkräfte, dann nur deren freie Termine. Die festen Probestundenzeiten je Wochentag sowie Ferien und Feiertage pflegt das Büro. Gebucht werden kann frühestens 48 Stunden vorher und höchstens 6 Wochen im Voraus, nie in Ferien oder auf Feiertage und nie doppelt. Schlagzeug gibt es erst ab 8 Jahren, alles andere ab 5. Unter 18 Jahren werden Erziehungsberechtigte und deren Einverständnis verlangt, bei Vorkenntnissen „fortgeschritten“ ein Freitext, und pro Kind gibt es nur eine Probestunde je Instrument. Im Büro sieht man alle Probestunden je Lehrkraft und Woche und markiert, ob sie stattfand und ob ein Vertrag kam.",
+    "outside_users": [
+      {
+        "who": "Interessierte und Eltern",
+        "does": "buchen online eine kostenlose Probestunde"
+      }
+    ],
+    "roles": [
+      "Büro der Musikschule",
+      "Interessierte (Schüler bzw. Eltern)"
+    ],
+    "main_tasks": [
+      "Probestunde online buchen",
+      "Probestundenzeiten der Lehrkräfte pflegen",
+      "Ferien und Feiertage eintragen",
+      "Probestunden pro Lehrkraft und Woche ansehen",
+      "Stattgefunden und Vertrag markieren"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Büro der Musikschule",
+        "role": "datenverarbeitung",
+        "apps": [
+          "lehrkraefte",
+          "probestundenzeiten",
+          "ferien_und_feiertage",
+          "probestunden"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "probestunde-fuer-schueler-anlegen",
+      "label": {
+        "de": "Probestunde für Schüler anlegen",
+        "en": "Book trial lesson for a student"
+      },
+      "description": "Das Büro bucht telefonisch oder persönlich eine kostenlose Probestunde: Instrument, passende Lehrkraft, freier Termin und Angaben zum Schüler. Die Regeln der Online-Buchung gelten ebenso.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "probestunden",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "lehrkraft": "picked"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `probestunde-fuer-schueler-anlegen` — Probestunde für Schüler anlegen\nDas Büro bucht telefonisch oder persönlich eine kostenlose Probestunde: Instrument, passende Lehrkraft, freier Termin und Angaben zum Schüler. Die Regeln der Online-Buchung gelten ebenso.\n\n## Your hook — import it, never rebuild what it owns\n`import { useProbestundeFuerSchuelerAnlegenFlow } from '@/lib/journey/flows/ProbestundeFuerSchuelerAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: lehrkraft), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Instrument wählen\n2. Lehrkraft wählen, die dieses Instrument unterrichtet und aktiv ist\n3. Freien Termin wählen, der in der Probestundenzeit der Lehrkraft liegt\n4. Angaben zum Schüler erfassen: Name, Geburtsdatum, Vorkenntnisse, E-Mail, Telefon\n5. Bei Schülern unter 18 Jahren Erziehungsberechtigte und Einverständnis erfassen\n6. Bei Vorkenntnissen fortgeschritten angeben, was bisher gespielt wurde\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `probestunden`:\n    - `lehrkraft`: from the record the user picks in this flow\n\n## Reads\n- `lehrkraefte` columns vorname, nachname, instrumente\n- `probestundenzeiten` columns lehrkraft, wochentag, startzeit\n- `ferien_und_feiertage` columns bezeichnung, beginn, ende\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- unique (field=`probestunden.termin`) — message: „Dieser Termin ist schon vergeben.“\n- unique (field=`probestunden.instrument`, per=`probestunden.schueler_vorname,probestunden.schueler_nachname,probestunden.geburtsdatum`) — message: „Dieses Kind hatte für dieses Instrument schon eine Probestunde.“\n\n## Success page\n- shows: `probestunden.termin`, `probestunden.lehrkraft`\n\n## Never write these — another flow or a tool owns them\n- `probestunden.bisher_gespielt` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.eb_nachname` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.eb_vorname` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.einverstaendnis` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.email` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.geburtsdatum` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.instrument` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.schueler_nachname` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.schueler_vorname` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.telefon` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.vorkenntnisse` (owner: tool `doppelten-termin-entfernen`)\n- `probestunden.termin` (owner: tool `zweite-probestunde-je-instrument-entfernen`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "probestunde-buchen",
+      "purpose": "Interessierte wählen zuerst das Instrument, sehen dann nur aktive Lehrkräfte, die dieses Instrument unterrichten, und danach nur deren freie Termine aus den festen Probestundenzeiten. Bereits vergebene Termine, Ferien und Feiertage werden als nicht verfügbar gezeigt, ohne Daten anderer Personen. Eine Probestunde dauert 30 Minuten. Der Schüler gibt Name, Geburtsdatum, Vorkenntnisse, E-Mail und Telefon an. Bei Schülern unter 18 Jahren kommen Erziehungsberechtigte und Einverständnis dazu, bei Vorkenntnissen fortgeschritten ein Freitext.",
+      "designed": true,
+      "view": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "lehrkraefte",
+          "columns": [
+            "vorname",
+            "nachname",
+            "instrumente"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "aktiv",
+                "op": "eq",
+                "value": "true"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "probestundenzeiten",
+          "columns": [
+            "lehrkraft",
+            "wochentag",
+            "startzeit"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "ferien_und_feiertage",
+          "columns": [
+            "bezeichnung",
+            "beginn",
+            "ende"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "ende",
+                "op": "gte",
+                "value": {
+                  "rel": "today"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "probestunden",
+          "columns": [
+            "lehrkraft",
+            "termin"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "termin",
+                "op": "gte",
+                "value": {
+                  "rel": "now"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "probestunden",
+          "fields": {
+            "instrument": "user",
+            "lehrkraft": "picked",
+            "termin": "user",
+            "schueler_vorname": "user",
+            "schueler_nachname": "user",
+            "geburtsdatum": "user",
+            "vorkenntnisse": "user",
+            "bisher_gespielt": "user",
+            "email": "user",
+            "telefon": "user",
+            "eb_vorname": "user",
+            "eb_nachname": "user",
+            "einverstaendnis": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [
+            {
+              "field": "bisher_gespielt",
+              "when": "vorkenntnisse",
+              "values": [
+                "fortgeschritten"
+              ],
+              "op": "in",
+              "unheld": ""
+            }
+          ],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "probestunden",
+        "fields": [
+          {
+            "key": "instrument",
+            "required": true
+          },
+          {
+            "key": "termin",
+            "required": true
+          },
+          {
+            "key": "schueler_vorname",
+            "required": true
+          },
+          {
+            "key": "schueler_nachname",
+            "required": true
+          },
+          {
+            "key": "geburtsdatum",
+            "required": true
+          },
+          {
+            "key": "vorkenntnisse",
+            "required": true
+          },
+          {
+            "key": "bisher_gespielt",
+            "required": false,
+            "when": {
+              "field": "vorkenntnisse",
+              "values": [
+                "fortgeschritten"
+              ],
+              "op": "in"
+            }
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "eb_vorname",
+            "required": false
+          },
+          {
+            "key": "eb_nachname",
+            "required": false
+          },
+          {
+            "key": "einverstaendnis",
+            "required": false
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "lehrkraft",
+        "subject": {
+          "entity": "lehrkraefte",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [
+            {
+              "field": "aktiv",
+              "value": true
+            }
+          ],
+          "maxRecords": null,
+          "title": "nachname",
+          "body": [
+            "vorname"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": {
+          "columns": [
+            "termin"
+          ],
+          "by": "shown",
+          "ref": "lehrkraft"
+        },
+        "reads": {
+          "lehrkraefte": [
+            "aktiv"
+          ],
+          "probestunden": [
+            "lehrkraft"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "customBlocks": [
+          {
+            "id": "termin_auswahl",
+            "kind": "input",
+            "binds": "probestunden.termin",
+            "fields": [],
+            "uses": [
+              "probestundenzeiten",
+              "ferien_und_feiertage",
+              "probestunden"
+            ],
+            "place": "after"
+          }
+        ],
+        "choices": []
+      },
+      "brief": "# Public page `probestunde-buchen` — you draw its view\nInteressierte wählen zuerst das Instrument, sehen dann nur aktive Lehrkräfte, die dieses Instrument unterrichten, und danach nur deren freie Termine aus den festen Probestundenzeiten. Bereits vergebene Termine, Ferien und Feiertage werden als nicht verfügbar gezeigt, ohne Daten anderer Personen. Eine Probestunde dauert 30 Minuten. Der Schüler gibt Name, Geburtsdatum, Vorkenntnisse, E-Mail und Telefon an. Bei Schülern unter 18 Jahren kommen Erziehungsberechtigte und Einverständnis dazu, bei Vorkenntnissen fortgeschritten ein Freitext.\n\n## Your hook — everything the page DOES is in it\n`import { useProbestundeBuchenPage } from '@/lib/journey/pages/ProbestundeBuchen';` then `const page = useProbestundeBuchenPage();` — reading the records, the visitor's input, the choices, the checks of the plan, the draft, the send and what was sent are GENERATED from the plan. You write ONLY how the page looks and what it says: `src/pages/public/ProbestundeBuchenView.tsx` with `export default function ProbestundeBuchenView()`. Nothing else, no surface fragment — the page's declaration comes from the plan.\n- The types: `.lane-context.md` → „Designed page hooks“ (`ProbestundeBuchenPage` and the view models it returns).\n- The reference: `src/components/public/DesignedEntry.tsx` draws the same hook today and stays the page when your view fails its gates. Read it for HOW each part is wired (which block, which prop); make the page better for this visitor and this purpose, never different in what it does.\n- `page.state`: loading · unavailable · missing-link (opened without its link) · empty (nothing to choose) · open · sent — every state gets its own screen with a sentence for the visitor; `page.retry()` after unavailable.\n- `page.heading`, `page.lead` (the owner's words), `page.facts` (what the page says about its record) — and `page.entry` — the shown record, the visitor's input (`page.entry.form`, its wizard and picks), the send, what was sent, the entries so far.\n\n## What the visitor fills — `probestunden`, through `page.entry`\n- `instrument` „Instrument“ (required): `<Bound form={page.entry.form} name=… />`\n- `termin` „Termin“ (required): `<Bound form={page.entry.form} name=… />`\n- `schueler_vorname` „Vorname des Schülers“ (required): `<Bound form={page.entry.form} name=… />`\n- `schueler_nachname` „Nachname des Schülers“ (required): `<Bound form={page.entry.form} name=… />`\n- `geburtsdatum` „Geburtsdatum“ (required): `<Bound form={page.entry.form} name=… />`\n- `vorkenntnisse` „Vorkenntnisse“ (required): `<Bound form={page.entry.form} name=… />`\n- `bisher_gespielt` „Was wurde bisher gespielt? (bei Vorkenntnissen fortgeschritten)“: `<Bound form={page.entry.form} name=… />`\n- `email` „E-Mail“ (required): `<Bound form={page.entry.form} name=… />`\n- `telefon` „Telefon“ (required): `<Bound form={page.entry.form} name=… />`\n- `eb_vorname` „Vorname des Erziehungsberechtigten“: `<Bound form={page.entry.form} name=… />`\n- `eb_nachname` „Nachname des Erziehungsberechtigten“: `<Bound form={page.entry.form} name=… />`\n- `einverstaendnis` „Der Erziehungsberechtigte ist mit der Probestunde einverstanden“: `<Bound form={page.entry.form} name=… />`\n- A field with a custom part (`page.entry.fieldBlock(key)`) and every `page.entry.displayBlocks` entry are drawn through `<CustomSlot>` exactly as the reference does — never redrawn by hand.\n\n## Lists beside the main part — `page.lists`\n- `page.lists.probestundenzeiten` „Probestundenzeiten“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n- `page.lists.ferien_und_feiertage` „Ferien und Feiertage“: `.records` (already narrowed to the linked record and ordered), `.text(r, key)` for a value — a reference reads as its record's name\n- Draw these records as they come — never filter, match or regroup them yourself: a reference's text is a display name, not a key (G5 on 0.0.670: a view matched it against the title and showed no programme at all).\n\n## Rules\n- Never `page.base.port`, never create/update/delete, never fetch, never `@/lib/publicClient`, never useStepForm/useJourneySubmit/useLiveList/useRecordSearch/usePublicPage — check-public refuses them next to the hook.\n- No checks of your own: the hook's send refuses what the plan forbids and names the reason; show it where the reference shows it. A rule from the purpose that the hook does not hold is NOT yours to add — say nothing about it.\n- Every control a thumb presses — button, chip, radio, checkbox, stepper, a map's own controls — has a label and a hit area of at least 44 × 44 px (`min-h-11 min-w-11`); a 28 px radio is a miss on a phone.\n- The words are in the app's language, short, for a visitor who sees this page once.\n- Last step: `node scripts/check-staging.mjs .public-staging/ProbestundeBuchenView.tsx` must print `check-staging: OK`.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "doppelten-termin-entfernen",
+      "purpose": "Läuft beim Anlegen einer Probestunde über die öffentliche Seite. Gibt es für dieselbe Lehrkraft und denselben Termin schon eine frühere Probestunde, wird die neue gelöscht. Die frühere Buchung bleibt unverändert."
+    },
+    {
+      "id": "zweite-probestunde-je-instrument-entfernen",
+      "purpose": "Läuft beim Anlegen einer Probestunde. Gibt es schon eine frühere Probestunde mit gleichem Vornamen, Nachnamen und Geburtsdatum des Schülers sowie gleichem Instrument, wird die neue gelöscht. Die frühere bleibt unverändert."
+    },
+    {
+      "id": "regelverstoss-buchung-entfernen",
+      "purpose": "Läuft beim Anlegen einer Probestunde und prüft die Buchungsregeln, die die öffentliche Seite nicht erzwingt: Termin frühestens 48 Stunden vorher, höchstens 6 Wochen im Voraus, nicht in Ferien oder an Feiertagen (Zeiträume aus Ferien und Feiertage), nicht außerhalb der festen Probestundenzeiten der Lehrkraft, Mindestalter Schlagzeug 8 Jahre und alle anderen Instrumente 5 Jahre, bei Schülern unter 18 Jahren Erziehungsberechtigte und Einverständnis. Bei einem Verstoß wird die Buchung gelöscht."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Probestundenzeiten, Ferien und Feiertage im Büro pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Markieren, ob Probestunde stattgefunden hat und Vertrag kam",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Alle Probestunden pro Lehrkraft ansehen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "probestunden": {
+      "lehrkraft": "intent:probestunde-fuer-schueler-anlegen",
+      "bisher_gespielt": "tool:doppelten-termin-entfernen",
+      "eb_nachname": "tool:doppelten-termin-entfernen",
+      "eb_vorname": "tool:doppelten-termin-entfernen",
+      "einverstaendnis": "tool:doppelten-termin-entfernen",
+      "email": "tool:doppelten-termin-entfernen",
+      "geburtsdatum": "tool:doppelten-termin-entfernen",
+      "instrument": "tool:doppelten-termin-entfernen",
+      "schueler_nachname": "tool:doppelten-termin-entfernen",
+      "schueler_vorname": "tool:doppelten-termin-entfernen",
+      "telefon": "tool:doppelten-termin-entfernen",
+      "vorkenntnisse": "tool:doppelten-termin-entfernen",
+      "termin": "tool:zweite-probestunde-je-instrument-entfernen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Probestunden der aktuellen Woche je Lehrkraft",
+      "Anstehende Probestunden, noch nicht als stattgefunden markiert",
+      "Vergangene Probestunden ohne Markierung",
+      "Probestunden mit Vertrag nach Probestunde"
+    ],
+    "hints": [
+      "Wochenansicht gruppiert nach Lehrkraft, sortiert nach Termin",
+      "Stattgefunden und Vertrag direkt in der Liste markierbar"
+    ],
+    "views": [],
+    "writes": [
+      {
+        "entity": "probestunden",
+        "fields": [
+          "stattgefunden",
+          "vertrag_gekommen"
+        ],
+        "how": "inline",
+        "rule": ""
+      }
+    ],
+    "wishes": []
+  }
+}
